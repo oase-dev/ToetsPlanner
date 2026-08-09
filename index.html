@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="nl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Best-effort CSP for static hosting (e.g. GitHub Pages) that can't set
+       custom HTTP headers. A couple of directives (frame-ancestors,
+       report-to) only work as a real header -- see README's security
+       section for the fuller policy to use if you deploy somewhere that
+       supports one (Netlify/Cloudflare Pages _headers, Vercel, etc.). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://pmsxpkzrceswmirlqcbw.supabase.co; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Agenda · ToetsPlanner</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f2761d">
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <header class="topnav">
+    <div class="brand"><span class="dot"></span> ToetsPlanner</div>
+    <nav>
+      <a href="index.html" class="active">Agenda</a>
+      <a href="plan.html">Toets plannen</a>
+      <a href="account.html">Account</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Thema wisselen"
+        title="Thema wisselen"></button>
+    </nav>
+  </header>
+
+  <main class="app">
+    <div id="calendar-recovery-banner" class="hidden recovery-banner" role="alert"
+      style="margin-bottom: 16px; padding: 16px; border-radius: 8px;">
+      <h3 style="margin-top:0">Aanpassing nodig</h3>
+      <p id="calendar-recovery-message"></p>
+      <div id="calendar-recovery-links" style="display:flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;"></div>
+    </div>
+
+    <div class="calendar-toolbar">
+      <div class="nav-group">
+        <button class="icon-btn" id="prev" aria-label="Vorige periode">‹</button>
+        <span class="range-label" id="range-label"></span>
+        <button class="icon-btn" id="next" aria-label="Volgende periode">›</button>
+        <button class="icon-btn" id="today" title="Naar vandaag" style="width:auto; padding:0 10px;">Vandaag</button>
+      </div>
+      <div class="view-toggle">
+        <button data-view="day" class="active">Dag</button>
+        <button data-view="week">Week</button>
+        <button data-view="month">Maand</button>
+      </div>
+    </div>
+
+    <div id="calendar-view"></div>
+  </main>
+
+  <button class="fab" id="open-add" title="Huiswerk of toets toevoegen"
+    aria-label="Huiswerk of toets toevoegen">+</button>
+
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal">
+      <h2 id="hw-modal-title">Huiswerk of toets toevoegen</h2>
+      <form id="hw-form">
+        <div class="type-toggle">
+          <label><input type="radio" name="type" value="homework" checked><span>📝 Huiswerk</span></label>
+          <label><input type="radio" name="type" value="test"><span>🧪 Toets</span></label>
+        </div>
+
+        <label for="subject">Vak</label>
+        <input type="text" id="subject" list="subject-list" required placeholder="bijv. Scheikunde">
+        <datalist id="subject-list"></datalist>
+
+        <label for="title">Titel</label>
+        <input type="text" id="title" required placeholder="bijv. Opgaven H5">
+
+        <label for="description">Notities (optioneel)</label>
+        <textarea id="description" rows="3"
+          placeholder="Bladzijdes, hoofdstukken, of iets anders om te onthouden"></textarea>
+
+        <label for="due-date">Deadline</label>
+        <input type="date" id="due-date" required>
+
+        <label for="due-time">Tijd (optioneel)</label>
+        <input type="time" id="due-time">
+
+        <div class="modal-actions">
+          <button type="button" class="btn-danger" id="hw-delete" style="display:none">Verwijderen</button>
+          <button type="button" class="btn-secondary" id="cancel-add">Annuleren</button>
+          <button type="submit" class="btn-primary" id="hw-save-btn">Opslaan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="complete-modal-backdrop">
+    <div class="modal">
+      <h2 id="complete-modal-title">Markeer als klaar</h2>
+      <p class="tagline" id="complete-modal-estimate" style="margin:-8px 0 16px; font-size:0.85rem;"></p>
+      <form id="complete-form">
+        <label for="actual-minutes" id="actual-minutes-label">Hoeveel minuten heb je hier echt aan besteed?
+          (optioneel)</label>
+        <input type="number" min="0" max="600" id="actual-minutes" placeholder="bijv. 25">
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="skip-time">Overslaan</button>
+          <button type="submit" class="btn-primary">Opslaan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="detail-modal-backdrop">
+    <div class="modal">
+      <h2 id="detail-modal-title">Taakdetails</h2>
+      <p id="detail-modal-info" style="margin:-4px 0 16px; font-size:0.9rem; color:var(--ink-muted);"></p>
+      <div class="modal-actions modal-actions-vertical">
+        <button type="button" class="btn-primary" id="detail-edit-plan" style="display:none">Plan bewerken /
+          Inhalen</button>
+        <button type="button" class="btn-danger" id="detail-delete-task">Deze taak verwijderen</button>
+        <button type="button" class="btn-danger btn-danger-outline" id="detail-delete-test" style="display:none">Hele
+          toets &amp; alle taken verwijderen</button>
+        <button type="button" class="btn-secondary" id="detail-close">Sluiten</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="calendar.js"></script>
+  <script src="sw-register.js"></script>
+</body>
+
+</html>

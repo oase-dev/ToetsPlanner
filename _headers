@@ -1,0 +1,28 @@
+# Security headers for hosts that support a plain header file:
+# Netlify and Cloudflare Pages read this file automatically; Vercel
+# needs the equivalent expressed in vercel.json instead. GitHub Pages
+# does NOT support custom response headers at all -- if that's where
+# this is deployed, the best you can do is the <meta http-equiv> CSP
+# already in each HTML page's <head>, which covers most but not all of
+# what's below (see the per-directive notes). See README's security
+# checklist for the full picture and trade-offs.
+#
+# Keep this in sync with the CSP <meta> tag in index.html/login.html/
+# account.html/plan.html if you change either -- this is the same
+# policy, just delivered as a real header so it can additionally carry
+# frame-ancestors (clickjacking protection), which <meta> cannot.
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://pmsxpkzrceswmirlqcbw.supabase.co; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=(), usb=(), interest-cohort=()
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+
+# Not included above: the `preload` flag on Strict-Transport-Security.
+# It's a one-way, cross-browser commitment (submitted to a shared list
+# that's slow to undo) covering every subdomain, not something to turn
+# on by default in a template. Add `; preload` yourself only after
+# confirming every subdomain you control is HTTPS-only, then submit at
+# https://hstspreload.org.

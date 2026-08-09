@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="nl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Best-effort CSP for static hosting (e.g. GitHub Pages) that can't set
+       custom HTTP headers. A couple of directives (frame-ancestors,
+       report-to) only work as a real header -- see README's security
+       section for the fuller policy to use if you deploy somewhere that
+       supports one (Netlify/Cloudflare Pages _headers, Vercel, etc.). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://pmsxpkzrceswmirlqcbw.supabase.co; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Account · ToetsPlanner</title>
+  <link rel="manifest" href="manifest.json">
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <header class="topnav">
+    <div class="brand"><span class="dot"></span> ToetsPlanner</div>
+    <nav>
+      <a href="index.html">Agenda</a>
+      <a href="plan.html">Toets plannen</a>
+      <a href="account.html" class="active">Account</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Thema wisselen"
+        title="Thema wisselen"></button>
+    </nav>
+  </header>
+
+  <main class="app" style="max-width:480px;">
+    <div class="auth-card" style="border:2px solid var(--ink); margin-top:20px;">
+      <h1 style="font-size:1.2rem;">Jouw account</h1>
+
+      <label>E-mail</label>
+      <p id="email" style="margin:0 0 16px; font-weight:600;">|</p>
+
+      <label>Lid sinds</label>
+      <p id="joined" style="margin:0 0 24px; color:var(--ink-muted);">|</p>
+
+      <button id="logout" class="btn-primary" style="background:var(--danger); margin-bottom:10px;">Uitloggen</button>
+      <p id="account-status"></p>
+
+      <section class="timing-history" aria-labelledby="timing-history-title">
+        <h2 id="timing-history-title">Tijdgeschiedenis</h2>
+        <p class="tagline">Verbeter of verwijder een verkeerd gemeten tijd. Waardes worden opgeslagen in minuten per
+          eenheid, omdat de oorspronkelijke hoeveelheid niet bij de meting wordt bewaard.</p>
+        <div id="time-sample-list" aria-live="polite">Tijdsmetingen laden…</div>
+      </section>
+
+      <section class="timing-history" aria-labelledby="data-export-title">
+        <h2 id="data-export-title">Gegevensoverdracht</h2>
+        <p class="tagline">Download een CSV met jouw gegevens uit deze app.</p>
+        <button id="download-data" type="button" class="btn-secondary">Download mijn gegevens (CSV)</button>
+        <p id="download-status" class="tagline" style="margin-top:10px;"></p>
+      </section>
+
+      <section aria-labelledby="danger-zone-title"
+        style="margin-top:24px; padding-top:20px; border-top:1px solid var(--grid-line);">
+        <h2 id="danger-zone-title" style="font-size:1rem;">Account verwijderen</h2>
+        <p class="tagline">Verwijdert je account en al je gegevens (toetsen, huiswerk, tijdgeschiedenis) direct en
+          definitief. Dit kan niet ongedaan worden gemaakt.</p>
+        <button id="delete-account" type="button" class="btn-danger">Account permanent verwijderen</button>
+      </section>
+
+      <footer style="margin-top:24px; padding-top:16px; border-top:1px solid var(--grid-line); font-size:0.85rem; color:var(--ink-muted);">
+        <a href="https://www.toetsplanner.nl/disclaimer">Disclaimer</a>
+        &nbsp;·&nbsp;
+        <a href="https://www.toetsplanner.nl/disclaimer/privacy-cookies">Privacy &amp; cookies</a>
+        &nbsp;·&nbsp;
+        <a href="https://www.toetsplanner.nl/disclaimer/voorwaarden-web-app">Voorwaarden</a>
+      </footer>
+    </div>
+  </main>
+
+  <script type="module" src="account.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="nl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Best-effort CSP for static hosting (e.g. GitHub Pages) that can't set
+       custom HTTP headers. A couple of directives (frame-ancestors,
+       report-to) only work as a real header -- see README's security
+       section for the fuller policy to use if you deploy somewhere that
+       supports one (Netlify/Cloudflare Pages _headers, Vercel, etc.). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://pmsxpkzrceswmirlqcbw.supabase.co; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Toets plannen · ToetsPlanner</title>
+  <link rel="manifest" href="manifest.json">
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <header class="topnav">
+    <div class="brand"><span class="dot"></span>ToetsPlanner</div>
+    <nav>
+      <a href="index.html">Agenda</a>
+      <a href="plan.html" class="active">Toets plannen</a>
+      <a href="account.html">Account</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Thema wisselen"
+        title="Thema wisselen"></button>
+    </nav>
+  </header>
+
+  <main class="app">
+    <div class="tests-overview hidden" id="tests-overview">
+      <h2>Aankomende toetsen</h2>
+      <p class="tagline">Resterende stof, geplande werklast en taken die aandacht nodig hebben per toets. Aanpassen doe
+        je via de toets zelf.</p>
+      <div id="tests-overview-list"></div>
+    </div>
+
+    <div class="planner-card">
+      <h1 id="page-title">Toets plannen</h1>
+      <p class="tagline">Vertel ons wat je moet voorbereiden en wanneer de toets is, we verdelen het over je beschikbare
+        dagen.</p>
+
+      <p id="overdue-warning" class="planner-warning hidden" role="alert"></p>
+
+      <div id="recovery-banner" class="hidden recovery-banner" role="alert"
+        style="margin-bottom: 24px; padding: 16px; border-radius: 8px;">
+        <h3 style="margin-top:0">Aanpassing nodig</h3>
+        <p id="recovery-message">Er zijn taken die je hebt gemist of nog niet helemaal af hebt. Wat wil je doen met de
+          resterende stof?</p>
+        <div style="display:flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
+          <button type="button" class="btn-secondary" id="recovery-reschedule">Geselecteerde taak verzetten naar
+            vandaag</button>
+          <button type="button" class="btn-primary" id="recovery-replan">Resterende stof opnieuw inplannen vanaf
+            vandaag</button>
+        </div>
+      </div>
+
+      <form id="plan-form">
+        <div class="field-row">
+          <div>
+            <label for="subject">Vak</label>
+            <input type="text" id="subject" required placeholder="bijv. Spaans">
+          </div>
+          <div>
+            <label for="test-name">Naam toets</label>
+            <input type="text" id="test-name" value="Toets" required>
+          </div>
+        </div>
+
+        <label for="test-date">Toetsdatum</label>
+        <input type="date" id="test-date" required>
+
+        <fieldset>
+          <legend>Werkvolgorde (voor eenmalige taken, zoals opdrachten)</legend>
+          <div class="type-toggle">
+            <label><input type="radio" name="workOrder" value="parallel" checked><span>Alles tegelijk</span></label>
+            <label><input type="radio" name="workOrder" value="sequential"><span>Een voor een</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Verdeling (voor eenmalige taken, zoals opdrachten)</legend>
+          <div class="type-toggle">
+            <label><input type="radio" name="allocation" value="chunk-based" checked><span>Op hoeveelheid</span></label>
+            <label><input type="radio" name="allocation" value="time-based"><span>Op tijd</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Herhaling (voor leerwerk, zoals woordjes)</legend>
+          <div class="field-row">
+            <div>
+              <label for="study-repetitions">Aantal keer herhalen</label>
+              <input type="number" id="study-repetitions" name="studyRepetitions" min="1" max="10" value="1">
+            </div>
+            <div style="display: flex; align-items: center; margin-top: 24px;">
+              <label style="display: flex; gap: 8px; font-weight: normal; margin: 0; cursor: pointer;">
+                <input type="checkbox" id="study-end-heavy" name="studyEndHeavy">
+                Meer herhalen vlak voor de toets
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Op welke dagen kun je hieraan werken?</legend>
+          <div class="weekday-picker" id="weekday-picker">
+            <!-- filled in by script -->
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Zijn er specifieke dagen dat je niet kan? (vakantie, uitjes, etc.)</legend>
+          <div class="days-off-row">
+            <input type="date" id="day-off-input">
+            <button type="button" class="btn-secondary" id="add-day-off"
+              style="flex:none; padding:0 16px;">Toevoegen</button>
+          </div>
+          <div class="chip-list" id="days-off-list"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Stof</legend>
+          <div id="materials"></div>
+          <button type="button" class="add-material-btn" id="add-material">+ Stof toevoegen</button>
+        </fieldset>
+
+        <div class="estimate-preview hidden" id="estimate-preview" aria-live="polite"></div>
+
+        <button type="submit" class="btn-primary" id="generate-btn">Plan genereren</button>
+        <p id="status"></p>
+      </form>
+    </div>
+  </main>
+
+  <script type="module" src="plan.js"></script>
+</body>
+
+</html>

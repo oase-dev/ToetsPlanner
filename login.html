@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Best-effort CSP for static hosting (e.g. GitHub Pages) that can't set
+       custom HTTP headers. A couple of directives (frame-ancestors,
+       report-to) only work as a real header -- see README's security
+       section for the fuller policy to use if you deploy somewhere that
+       supports one (Netlify/Cloudflare Pages _headers, Vercel, etc.). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self' https://pmsxpkzrceswmirlqcbw.supabase.co; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Inloggen · ToetsPlanner</title>
+  <link rel="manifest" href="manifest.json">
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <button type="button" class="theme-toggle theme-toggle-fixed" id="theme-toggle" aria-label="Thema wisselen" title="Thema wisselen"></button>
+  <div class="auth-shell">
+    <div class="auth-card">
+      <h1>📘 ToetsPlanner</h1>
+      <p class="tagline">Geen wachtwoord nodig: we sturen je een eenmalige inloglink per e-mail.</p>
+
+      <form id="login-form">
+        <label for="email">School- of privé-e-mailadres</label>
+        <input type="email" id="email" required placeholder="jij@voorbeeld.nl">
+        <button type="submit" class="btn-primary">Inloglink versturen</button>
+      </form>
+
+      <p id="status"></p>
+    </div>
+  </div>
+
+  <script type="module" src="login.js"></script>
+</body>
+
+</html>
