@@ -239,7 +239,7 @@ function updateEstimatePreview() {
   if (estimatedCount === 0) {
     estimatePreviewEl.innerHTML = `
       Nog geen tijdsinschatting beschikbaar voor de ingevulde stof.
-      <span class="estimate-preview-note">(Alleen ter info: er verandert niets aan de planning.)</span>`
+      `
     return
   }
 
@@ -248,7 +248,7 @@ function updateEstimatePreview() {
     : ''
   estimatePreviewEl.innerHTML = `
     ⏱ Geschatte totale tijd: <strong>${formatMinutes(totalMinutes)}</strong>${excludedNote}
-    <span class="estimate-preview-note">(Alleen ter info: er verandert niets aan de planning.)</span>`
+    `
 }
 
 async function refreshPreviewSamples() {
